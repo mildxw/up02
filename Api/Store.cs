@@ -59,9 +59,9 @@ class Store : IDisposable
             points=Rows("SELECT * FROM Points WHERE active=1 OR @p0",admin),
             products=Rows(@"SELECT p.*, (SELECT round(avg(rating),1) FROM Reviews WHERE product=p.id) rating,
                 EXISTS(SELECT 1 FROM Favorites WHERE user=@p0 AND product=p.id) fav,
-                coalesce((SELECT qty FROM Cart WHERE user=@p0 AND product=p.id),0) qty FROM Products p",u),
+                coalesce((SELECT qty FROM Cart WHERE user=@p0 AND product=p.id),0) qty FROM Products p ORDER BY p.id",u),
             reviews=Rows("SELECT r.id,login,product,rating,body FROM Reviews r JOIN Users u ON r.user=u.id ORDER BY r.id DESC"),
-            orders=Rows("SELECT o.*,login FROM Orders o JOIN Users u ON u.id=o.user WHERE o.user=@p0 OR @p1 ORDER BY o.id DESC",u,admin),
+            orders=Rows("SELECT o.*,login FROM Orders o JOIN Users u ON u.id=o.user WHERE o.user=@p0 OR @p1 ORDER BY o.created DESC, o.id DESC",u,admin),
             lines=Rows("SELECT l.* FROM Lines l JOIN Orders o ON o.id=l.sale WHERE o.user=@p0 OR @p1",u,admin)
         };
     }

@@ -14,7 +14,7 @@ public partial class MainWindow
             var card=Card(Body);
             Label(card,$"{i["name"]}    •    {Rub(Cost(i))} × {q} = {Rub(Cost(i)*q)}",19);
             var r=Row(card);
-            Btn(r,"−",()=>Save("cart",new{id,qty=q-1},Cart));
+            Btn(r,"−",()=>Save("cart",new{id,qty=Math.Min(q-1,N(i,"stock"))},Cart));
             Label(r,q.ToString(),18);
             Btn(r,"+",()=>Save("cart",new{id,qty=q+1},Cart),false,q<N(i,"stock") && Available(i));
             Btn(r,"Удалить",()=>Save("cart",new{id,qty=0},Cart));
