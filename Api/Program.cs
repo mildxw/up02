@@ -3,7 +3,9 @@ using System.Security.Cryptography;
 using static OrderService;
 using System.Collections.Concurrent;
 
-var app=WebApplication.CreateBuilder(args).Build();
+var builder=WebApplication.CreateBuilder(args);
+builder.Logging.SetMinimumLevel(LogLevel.Warning);
+var app=builder.Build();
 using(var db=new Store()) db.Init();
 var sessions=new ConcurrentDictionary<string,(long id,bool admin,DateTime expires)>();
 (long id,bool admin) Who(HttpRequest request)
@@ -86,7 +88,25 @@ app.MapPost("/{action}", IResult (string action, Input x,HttpRequest req)=>{
 #if LOCAL_TEST
 await EndpointTest.Run(app);
 #else
-app.Run("http://127.0.0.1:5184");
+app.Urls.Add("http://127.0.0.1:5184");
+await app.StartAsync();
+Console.WriteLine("GMWOG  |  http://127.0.0.1:5184/market");
+if (Environment.GetEnvironmentVariable("GMWOG_DESKTOP") == "1")
+{
+    // В готовом комплекте клиент запускается после открытия порта.
+    try
+    {
+        string client = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "Client", "Client.exe"));
+        using var window = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(client)
+        {
+            WorkingDirectory = Path.GetDirectoryName(client),
+            UseShellExecute = false
+        });
+        await window.WaitForExitAsync();
+    }
+    finally { await app.StopAsync(); }
+}
+else await app.WaitForShutdownAsync();
 #endif
 
 static bool Valid(string password,string hash){
