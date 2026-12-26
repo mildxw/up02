@@ -19,6 +19,7 @@ app.MapGet("/market",(HttpRequest req)=>{
 app.MapPost("/{action}", IResult (string action, Input x,HttpRequest req)=>{
     using var db=new Store();
     var (u,a)=Who(req);
+    bool pending=false;
     try {
         var name=(x.Name??"").Trim();
         if(action is "login" or "register"){
@@ -38,6 +39,7 @@ app.MapPost("/{action}", IResult (string action, Input x,HttpRequest req)=>{
         }
         if(u==0) return Results.Unauthorized();
         db.Run("BEGIN IMMEDIATE");
+        pending=true;
         switch(action){
             case "logout": sessions.TryRemove(req.Headers.Authorization.ToString(),out _); break;
             case "favorite":
@@ -74,10 +76,11 @@ app.MapPost("/{action}", IResult (string action, Input x,HttpRequest req)=>{
             default: return Results.StatusCode(403);
         }
         db.Run("COMMIT");
+        pending=false;
         return Results.Ok(new {ok=true});
     } catch(ArgumentException ex){return Results.BadRequest(ex.Message);}
       catch(SqliteException ex) when(ex.SqliteErrorCode==19){return Results.BadRequest("Запись уже существует или указаны неверные данные.");}
-    finally {try {db.Run("ROLLBACK");}catch(SqliteException){}}
+    finally {if(pending) db.Run("ROLLBACK");}
 });
 app.Run("http://127.0.0.1:5184");
 
@@ -113,3 +116,4 @@ static void Checkout(Store db,long user,Input x)
 record Input(int Id=0,string Name="",string Password="",string Repeat="",int Qty=0,int Rating=0,
     int Point=0,long Total=0,string Description="",string Image="",int Category=0,int Price=0,
     int Stock=0,int Pack=1,bool Active=true);
+
