@@ -1,5 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Text.Json.Nodes;
 using System.IO;
 namespace Market;
@@ -7,10 +9,29 @@ namespace Market;
 public partial class MainWindow
 {
     IEnumerable<JsonNode> Basket() => All("products").Where(x => N(x, "qty") > 0);
+    void EmptyCart()
+    {
+        var panel = Card(Body, 386);
+        var picture = new BitmapImage(new Uri("pack://application:,,,/Assets/vitya.jpg"));
+        var meme = Put(panel, new Border
+        {
+            Width = 272, Height = 272,
+            Margin = new Thickness(0, 8, 0, 12),
+            CornerRadius = new CornerRadius(14),
+            Background = new ImageBrush(picture) { Stretch = Stretch.Uniform }
+        });
+        System.Windows.Automation.AutomationProperties.SetName(meme, "Витя, где ням ням?");
+        Label(panel, "Корзина пока пуста", 21).TextAlignment = TextAlignment.Center;
+        var browse = Btn(panel, "В каталог", () => { RefreshData(); Catalog(); }, true);
+        browse.Width = 172;
+        browse.Margin = new Thickness(0, 8, 0, 7);
+        browse.HorizontalAlignment = HorizontalAlignment.Center;
+    }
+
     void Cart()
     {
         Page("Корзина");
-        if (!Basket().Any()) { Label(Body, "Корзина пока пуста."); return; }
+        if (!Basket().Any()) { EmptyCart(); return; }
         foreach (var i in Basket())
         {
             int id = N(i), q = N(i, "qty");
