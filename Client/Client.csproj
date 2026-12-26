@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup><TargetFramework>net8.0-windows</TargetFramework><UseWPF>true</UseWPF><OutputType>WinExe</OutputType><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
+<ItemGroup><Content Include="Images\*" CopyToOutputDirectory="PreserveNewest"/></ItemGroup>
+</Project>
