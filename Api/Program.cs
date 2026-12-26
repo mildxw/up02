@@ -82,7 +82,11 @@ app.MapPost("/{action}", IResult (string action, Input x,HttpRequest req)=>{
       catch(SqliteException ex) when(ex.SqliteErrorCode==19){return Results.BadRequest("Запись уже существует или указаны неверные данные.");}
     finally {if(pending) db.Run("ROLLBACK");}
 });
+#if LOCAL_TEST
+await EndpointTest.Run(app);
+#else
 app.Run("http://127.0.0.1:5184");
+#endif
 
 static bool Valid(string password,string hash){
     var calc=Store.Hash(password,Convert.FromBase64String(hash.Split('.')[0]));
@@ -116,4 +120,5 @@ static void Checkout(Store db,long user,Input x)
 record Input(int Id=0,string Name="",string Password="",string Repeat="",int Qty=0,int Rating=0,
     int Point=0,long Total=0,string Description="",string Image="",int Category=0,int Price=0,
     int Stock=0,int Pack=1,bool Active=true);
+
 
