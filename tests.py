@@ -36,6 +36,7 @@ def test():
     user('checkout',id=1,total=45000,name='Москва',status=400)
     user('checkout',total=60000,name='Москва',status=400)
     user('checkout',total=60000,point=99,status=400)
+    user('checkout',total=59999,point=1,status=400)
     user('checkout',total=60000,point=1)
     assert user()['products'][0]['stock']==11
     print('OK favorites, stock cap, pickup, threshold 450 / 600')
@@ -71,6 +72,21 @@ def test():
     request('point',admin,id=3,name='Москва, ул. Тестовая, 1',active=False)
     assert len(request()['points'])==2 and len(request()['categories'])==4
     print('OK public rating, moderation, categories, pickup deactivation')
+    user('review',id=1,rating=0,name='Ошибка',status=400)
+    user('review',id=1,rating=4,name='Новый текст')
+    assert len(user()['reviews'])==1 and user()['products'][0]['rating']==4
+    user('favorite',id=4,active=True)
+    user('favorite',id=4,active=False)
+    assert user()['products'][3]['fav']==0
+    user('cart',id=1,qty=2)
+    user('cart',id=2,qty=0)
+    assert user()['products'][0]['qty']==2 and user()['products'][1]['qty']==0
+    user('checkout',total=90000,point=3,status=400)
+    user('checkout',total=90000,point=2)
+    assert user()['orders'][0]['total']==90000 and user()['products'][0]['qty']==0
+    user('logout')
+    user('cart',id=1,qty=1,status=401)
+    print('OK review update, favorites removal, cart edit, pickup over 600, logout')
 with tempfile.TemporaryDirectory() as tmp:
     server=subprocess.Popen([root/'Api/bin/Debug/net8.0/Api.exe'],cwd=tmp,env=test_env,stdout=subprocess.DEVNULL)
     try:
